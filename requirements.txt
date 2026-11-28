@@ -1,0 +1,6 @@
+requests
+pillow
+numpy
+opencv-python-headless
+arabic-reshaper
+python-bidi
