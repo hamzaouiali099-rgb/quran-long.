@@ -1,0 +1,57 @@
+name: make-long-video
+
+on:
+  workflow_dispatch:
+    inputs:
+      surah:
+        description: "رقم السورة"
+        required: true
+        default: "1"
+      from_ayah:
+        description: "من الآية"
+        required: true
+        default: "1"
+      to_ayah:
+        description: "إلى الآية (0 = حتى النهاية)"
+        required: true
+        default: "0"
+      title:
+        description: "عنوان اختياري (فارغ = اسم السورة تلقائيًا)"
+        required: false
+        default: ""
+      basmala:
+        description: "بسملة (0/1)"
+        required: true
+        default: "1"
+      layout:
+        description: "الشكل: v عمودي أو h أفقي"
+        required: true
+        default: "v"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libraqm0 libfribidi0 fonts-hosny-amiri
+          pip install -r requirements.txt
+      - name: make video
+        env:
+          SURAH: ${{ inputs.surah }}
+          FROM_AYAH: ${{ inputs.from_ayah }}
+          TO_AYAH: ${{ inputs.to_ayah }}
+          TITLE: ${{ inputs.title }}
+          BASMALA: ${{ inputs.basmala }}
+          LAYOUT: ${{ inputs.layout }}
+        run: python make_long.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-long-video
+          path: out.mp4
